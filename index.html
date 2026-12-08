@@ -1,357 +1,169 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wi-Fi Smart Planner - อาคารเรียน 318ล./55-ก</title>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <style>
-        :root {
-            --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 50%, #fce7f3 100%);
-            --card-bg: rgba(255, 255, 255, 0.96);
-            --primary: #4f46e5;
-            --text-dark: #1e293b;
-            --text-muted: #64748b;
-            --radius: 18px;
-        }
-
-        * {
-            box-sizing: border-box;
-            font-family: 'Prompt', sans-serif;
-        }
-
-        body {
-            background: var(--bg-gradient);
-            color: var(--text-dark);
-            margin: 0;
-            padding: 16px;
-            min-height: 100vh;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        header {
-            background: linear-gradient(120deg, #4f46e5, #7c3aed, #db2777);
-            color: white;
-            padding: 20px 26px;
-            border-radius: var(--radius);
-            margin-bottom: 20px;
-            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.25);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 1.45rem;
-            font-weight: 700;
-        }
-
-        header p {
-            margin: 4px 0 0 0;
-            font-size: 0.9rem;
-            opacity: 0.92;
-            font-weight: 300;
-        }
-
-        .badge-pill {
-            background: rgba(255, 255, 255, 0.22);
-            padding: 7px 15px;
-            border-radius: 30px;
-            font-size: 0.84rem;
-            font-weight: 600;
-            border: 1px solid rgba(255, 255, 255, 0.4);
-        }
-
-        .main-grid {
-            display: grid;
-            grid-template-columns: 320px 1fr;
-            gap: 20px;
-        }
-
-        @media (max-width: 900px) {
-            .main-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .card {
-            background: var(--card-bg);
-            border-radius: var(--radius);
-            padding: 20px;
-            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
-            border: 1px solid #ffffff;
-        }
-
-        .section-title {
-            font-size: 1rem;
-            font-weight: 600;
-            color: #4338ca;
-            margin: 0 0 10px 0;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .floor-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            margin-bottom: 16px;
-        }
-
-        .floor-btn {
-            padding: 9px 4px;
-            border: 2px solid #e2e8f0;
-            background: #f8fafc;
-            border-radius: 12px;
-            cursor: pointer;
-            text-align: center;
-            transition: 0.2s;
-            color: var(--text-dark);
-        }
-
-        .floor-btn strong {
-            display: block;
-            font-size: 0.9rem;
-        }
-
-        .floor-btn span {
-            font-size: 0.7rem;
-            color: var(--text-muted);
-        }
-
-        .floor-btn.active {
-            background: linear-gradient(135deg, #4f46e5, #6366f1);
-            border-color: #4f46e5;
-            color: white;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
-        }
-
-        .floor-btn.active span {
-            color: #e0e7ff;
-        }
-
-        .btn-magic {
-            width: 100%;
-            padding: 13px;
-            border: none;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #f59e0b, #ea580c);
-            color: white;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
-            transition: 0.2s;
-            margin-bottom: 16px;
-        }
-
-        .btn-magic:hover {
-            transform: translateY(-2px);
-        }
-
-        .tool-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 16px;
-        }
-
-        .tool-btn {
-            padding: 10px 6px;
-            border: 2px solid #e2e8f0;
-            background: white;
-            border-radius: 12px;
-            font-size: 0.84rem;
-            font-weight: 600;
-            cursor: pointer;
-            color: var(--text-dark);
-        }
-
-        .tool-btn.active {
-            border-color: #0ea5e9;
-            background: #f0f9ff;
-            color: #0369a1;
-        }
-
-        label {
-            display: block;
-            font-size: 0.85rem;
-            font-weight: 500;
-            margin-bottom: 5px;
-            color: #334155;
-        }
-
-        select {
-            width: 100%;
-            padding: 10px 12px;
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            font-size: 0.88rem;
-            background: #f8fafc;
-            margin-bottom: 12px;
-            color: var(--text-dark);
-        }
-
-        .canvas-container {
-            background: #0f172a;
-            border-radius: 16px;
-            padding: 8px;
-            border: 2px solid #cbd5e1;
-            touch-action: none;
-        }
-
-        canvas {
-            display: block;
-            width: 100%;
-            height: auto;
-            border-radius: 10px;
-            cursor: crosshair;
-        }
-
-        .legend-bar {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 12px;
-            margin-top: 12px;
-            padding: 9px 12px;
-            background: #f8fafc;
-            border-radius: 12px;
-            border: 1px solid #e2e8f0;
-            font-size: 0.8rem;
-            font-weight: 500;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .color-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 4px;
-            display: inline-block;
-        }
-
-        .diag-box {
-            margin-top: 14px;
-            padding: 16px 18px;
-            border-radius: 16px;
-            background: #ecfdf5;
-            border: 2px solid #6ee7b7;
-        }
-
-        .diag-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-
-        .diag-title {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: #047857;
-        }
-
-        .diag-badge {
-            padding: 4px 12px;
-            border-radius: 20px;
-            color: white;
-            font-size: 0.82rem;
-            font-weight: 600;
-            background: #059669;
-        }
-
-        .diag-desc {
-            font-size: 0.9rem;
-            line-height: 1.6;
-            color: #1e293b;
-            margin-bottom: 10px;
-        }
-
-        .diag-pin {
-            background: rgba(255, 255, 255, 0.88);
-            padding: 9px 12px;
-            border-radius: 10px;
-            font-size: 0.86rem;
-            color: #0f172a;
-            border: 1px dashed rgba(0, 0, 0, 0.15);
-        }
-
-        .judge-toggle {
-            display: inline-block;
-            margin-top: 10px;
-            padding: 6px 12px;
-            background: rgba(255, 255, 255, 0.8);
-            border-radius: 8px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: #475569;
-            cursor: pointer;
-            border: 1px solid #cbd5e1;
-        }
-
-        .judge-panel {
-            display: none;
-            margin-top: 10px;
-            padding: 12px 14px;
-            background: #1e293b;
-            color: #f8fafc;
-            border-radius: 12px;
-            font-size: 0.82rem;
-            line-height: 1.65;
-        }
-
-        .judge-panel strong {
-            color: #38bdf8;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wi-Fi Smart Planner - อาคารเรียน 318ล./55-ก</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { background: linear-gradient(135deg, #e0f2fe, #ede9fe, #fce7f3); color: #1e293b; margin: 0; padding: 16px; min-height: 100vh; }
+  .container { max-width: 1180px; margin: 0 auto; }
+  header { background: linear-gradient(120deg, #4f46e5, #7c3aed, #db2777); color: #fff; padding: 20px 24px; border-radius: 18px; margin-bottom: 18px; box-shadow: 0 8px 20px rgba(79,70,229,0.25); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  header h1 { margin: 0; font-size: 1.4rem; }
+  header p { margin: 4px 0 0 0; font-size: 0.88rem; opacity: 0.9; }
+  .badge { background: rgba(255,255,255,0.22); padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: bold; }
+  .grid { display: grid; grid-template-columns: 310px 1fr; gap: 18px; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: rgba(255,255,255,0.96); border-radius: 18px; padding: 18px; box-shadow: 0 6px 24px rgba(15,23,42,0.06); }
+  .sec-title { font-size: 0.98rem; font-weight: 700; color: #4338ca; margin: 0 0 10px 0; }
+  .floor-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; }
+  .floor-btn { padding: 8px 4px; border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 10px; cursor: pointer; text-align: center; color: #1e293b; }
+  .floor-btn strong { display: block; font-size: 0.88rem; }
+  .floor-btn span { font-size: 0.68rem; color: #64748b; }
+  .floor-btn.active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+  .floor-btn.active span { color: #e0e7ff; }
+  .btn-magic { width: 100%; padding: 13px; border: none; border-radius: 12px; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; font-size: 0.95rem; font-weight: 700; cursor: pointer; box-shadow: 0 5px 15px rgba(245,158,11,0.35); margin-bottom: 16px; }
+  .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .tool-btn { padding: 10px 6px; border: 2px solid #e2e8f0; background: #fff; border-radius: 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer; color: #1e293b; }
+  .tool-btn.active { border-color: #0ea5e9; background: #f0f9ff; color: #0369a1; }
+  label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+  select { width: 100%; padding: 9px 10px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 0.86rem; background: #f8fafc; margin-bottom: 12px; }
+  .canvas-box { background: #0f172a; border-radius: 14px; padding: 6px; border: 2px solid #cbd5e1; touch-action: none; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 8px; cursor: crosshair; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; padding: 8px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 0.78rem; font-weight: 600; }
+  .legend span { display: flex; align-items: center; gap: 4px; }
+  .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  .diag-box { margin-top: 14px; padding: 16px; border-radius: 14px; background: #ecfdf5; border: 2px solid #6ee7b7; }
+  .diag-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .diag-title { font-size: 1.08rem; font-weight: 700; color: #047857; }
+  .diag-badge { padding: 4px 12px; border-radius: 20px; color: #fff; font-size: 0.8rem; font-weight: 700; background: #059669; }
+  .diag-desc { font-size: 0.88rem; line-height: 1.6; color: #1e293b; margin-bottom: 10px; }
+  .diag-pin { background: rgba(255,255,255,0.9); padding: 9px 12px; border-radius: 8px; font-size: 0.85rem; color: #0f172a; border: 1px dashed #94a3b8; }
+  .judge-btn { margin-top: 10px; padding: 6px 12px; background: #fff; border-radius: 8px; font-size: 0.78rem; font-weight: 600; color: #475569; cursor: pointer; border: 1px solid #cbd5e1; }
+  .judge-panel { display: none; margin-top: 10px; padding: 12px; background: #1e293b; color: #f8fafc; border-radius: 10px; font-size: 0.8rem; line-height: 1.6; }
+  .judge-panel strong { color: #38bdf8; }
+</style>
 </head>
 <body>
 
 <div class="container">
-    <header>
-        <div>
-            <h1>📡 ระบบจำลองคลื่นและแนะนำจุดติดตั้ง Wi-Fi (อาคาร 4)</h1>
-            <p>แบบแปลนมาตรฐาน สพฐ. 318ล./55-ก (สเกลจริง 14.90 × 68.40 เมตร) | โครงงานวิทยาศาสตร์พลังสิบ</p>
+  <header>
+    <div>
+      <h1>📡 ระบบจำลองคลื่นและแนะนำจุดติดตั้ง Wi-Fi (อาคาร 4)</h1>
+      <p>แบบแปลนมาตรฐาน สพฐ. 318ล./55-ก (สเกลจริง 14.90 × 68.40 เมตร) | โครงงานวิทยาศาสตร์พลังสิบ</p>
+    </div>
+    <div class="badge">✨ Smart Wi-Fi Optimizer</div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="sec-title">🏢 1. เลือกชั้นของอาคาร 4</div>
+      <div class="floor-grid">
+        <button type="button" class="floor-btn" id="btnFl1" onclick="changeFloor(1)"><strong>ชั้น 1</strong><span>ใต้ถุนโล่ง</span></button>
+        <button type="button" class="floor-btn active" id="btnFl2" onclick="changeFloor(2)"><strong>ชั้น 2</strong><span>6 ห้องเรียน</span></button>
+        <button type="button" class="floor-btn" id="btnFl3" onclick="changeFloor(3)"><strong>ชั้น 3</strong><span>ห้องพิเศษ</span></button>
+        <button type="button" class="floor-btn" id="btnFl4" onclick="changeFloor(4)"><strong>ชั้น 4</strong><span>ห้องพิเศษ</span></button>
+      </div>
+
+      <div class="sec-title">🚀 2. ค้นหาตำแหน่งติดตั้งอัตโนมัติ</div>
+      <button type="button" class="btn-magic" onclick="autoOptimizeRouter()">🌟 คำนวณจุดติด Wi-Fi ที่ดีที่สุด</button>
+
+      <div class="sec-title">🖱️ 3. เลือกโหมดจิ้มบนแผนผัง</div>
+      <div class="tool-grid">
+        <button type="button" class="tool-btn active" id="toolRouter" onclick="setMode('router')">📡 ย้ายจุดเราเตอร์</button>
+        <button type="button" class="tool-btn" id="toolUser" onclick="setMode('user')">🧑‍🎓 จิ้มจุดที่นั่งเรียน</button>
+      </div>
+
+      <div class="sec-title">⚙️ 4. ตั้งค่าคลื่นและอุปกรณ์</div>
+      <label>ย่านความถี่ Wi-Fi ที่ใช้งาน</label>
+      <select id="freqSelect" onchange="renderMap()">
+        <option value="2400">คลื่น 2.4G (เน้นทะลุกำแพงปูน ไปได้ไกล)</option>
+        <option value="5000">คลื่น 5G (เน้นเน็ตแรง แต่แพ้กำแพงปูน)</option>
+      </select>
+
+      <label>จำนวนตัวกระจายสัญญาณ (Router)</label>
+      <select id="routerCountSelect" onchange="renderMap()">
+        <option value="1">ติดตั้ง 1 ตัว (ตรงกึ่งกลางตึก)</option>
+        <option value="2">ติดตั้ง 2 ตัว (แบ่งฝั่งซ้าย - ฝั่งขวา)</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <div class="canvas-box">
+        <canvas id="buildingCanvas" width="840" height="320"></canvas>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:#10b981;"></i> แรงดีเยี่ยม</span>
+        <span><i class="dot" style="background:#facc15;"></i> ปานกลาง (เรียนได้)</span>
+        <span><i class="dot" style="background:#fb923c;"></i> สัญญาณอ่อน</span>
+        <span><i class="dot" style="background:#ef4444;"></i> จุดอับสัญญาณ</span>
+        <span><i class="dot" style="background:#ffffff; border:1px solid #94a3b8;"></i> กำแพงปูน</span>
+        <span><i class="dot" style="background:#38bdf8;"></i> ช่องประตู/ระเบียง</span>
+      </div>
+
+      <div class="diag-box" id="diagBox">
+        <div class="diag-top">
+          <div class="diag-title" id="diagTitle">✅ ตำแหน่งติดตั้งเหมาะสม</div>
+          <div class="diag-badge" id="diagBadge">ครอบคลุมพื้นที่ 0%</div>
         </div>
-        <div class="badge-pill">✨ Smart Wi-Fi Optimizer</div>
-    </header>
+        <div class="diag-desc" id="diagDesc">กำลังโหลดข้อมูล...</div>
+        <div class="diag-pin" id="diagPin">📍 ตำแหน่งอ้างอิงบนอาคาร: ...</div>
 
-    <div class="main-grid">
-        <div class="card">
-            <div class="section-title">🏢 1. เลือกชั้นของอาคาร 4</div>
-            <div class="floor-grid">
-                <button type="button" class="floor-btn" id="btnFl1" onclick="changeFloor(1)">
-                    <strong>ชั้น 1</strong><span>ใต้ถุนโล่ง</span>
-                </button>
-                <button type="button" class="floor-btn active" id="btnFl2" onclick="changeFloor(2)">
-                    <strong>ชั้น 2</strong><span>6 ห้องเรียน</span>
-                </button>
-                <button type="button" class="floor-btn" id="btnFl3" onclick="changeFloor(3)">
-                    <strong>ชั้น 3</strong><span>ห้องพิเศษ</span>
-                </button>
-                <button type="button" class="floor-btn" id="btnFl4" onclick="changeFloor(4)">
-                    <strong>ชั้น 4</strong><span>ห้องพิเศษ</span>
-                </button>
-            </div>
+        <button type="button" class="judge-btn" onclick="toggleJudgePanel()">🔬 เปิดดูตัวเลขทางฟิสิกส์ (สำหรับคุณครู / กรรมการ)</button>
+        <div class="judge-panel" id="judgePanel">
+          • <strong>สเกลอาคารจริง:</strong> ยาว 68.40 เมตร (ช่วงเสา 1–17 ห่างช่วงละ 4.00 ม.) × กว้าง 14.90 เมตร<br>
+          • <strong>จุดที่นั่งเรียนทดสอบ (วงกลมสีชมพู):</strong> ระยะห่าง <strong id="phyDist">0.00 ม.</strong> | ทะลุกำแพงปูน <strong id="phyWalls">0 ชั้น</strong> | ความแรง <strong id="phyRssi">-50.0 dBm</strong><br>
+          • <strong>พื้นที่จุดอับสีแดงทั้งชั้น:</strong> <strong id="phyDead">0%</strong> (เกณฑ์จุดอับต่ำกว่า -80 dBm)<br>
+          • <strong>สมการคำนวณ:</strong> COST-231 Multi-Wall Model + Free-Space Path Loss (FSPL)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-            <div class="section-title">🚀 2. ค้นหาตำแหน่งติดตั้งอัตโนมัติ</div>
-            <button type="button" class="btn-magic" onclick="autoOptimizeRouter()">🌟 คำนวณจุดติด Wi-Fi ที่ดีที่สุด</button>
+<script>
+  const canvas = document.getElementById('buildingCanvas');
+  const ctx = canvas.getContext('2d');
 
-            <div class="section-title">🖱️ 3. เลือกโหมดจิ้มบนแผนผัง</div>
-            <div class="tool-grid">
-                <button type="button" class="tool-btn active" id="toolRouter" onclick="setMode('router')">📡 ย้ายจุดเราเตอร์</button>
+  const B_LEFT = 40;
+  const B_RIGHT = 800;
+  const B_TOP = 50;
+  const B_BOTTOM = 245;
+  const CORRIDOR_Y = 188;
+
+  let activeFloor = 2;
+  let clickMode = 'router';
+  const wallsList = new Array();
+  const roomLabels = new Array();
+
+  let router1 = { x: 130, y: 115 };
+  let router2 = { x: 680, y: 115 };
+  let studentPos = { x: 420, y: 115 };
+  let isBestSpot = false;
+
+  function getPillarX(num) {
+    const startX = 65;
+    const stepX = (775 - 65) / 16;
+    return startX + (num - 1) * stepX;
+  }
+
+  function changeFloor(fl) {
+    activeFloor = fl;
+    document.querySelectorAll('.floor-btn').forEach(function(btn) { btn.classList.remove('active'); });
+    document.getElementById('btnFl' + fl).classList.add('active');
+    setupBuildingLayout(fl);
+    isBestSpot = false;
+    renderMap();
+  }
+
+  function setMode(newMode) {
+    clickMode = newMode;
+    document.querySelectorAll('.tool-btn').forEach(function(btn) { btn.classList.remove('active'); });
+    document.getElementById(newMode === 'router' ? 'toolRouter' : 'toolUser').classList.add('active');
+  }
+
+  function addWallWithDoor(xStart, xEnd) {
+    const doorWidth = 18;
+    wallsList.push({ x1: xStart, y1: CORRIDOR_Y, x2: xEnd - doorWidth - 6, y2: CORRIDOR_Y, type: 'wall' });
+    wallsList.push({ x1: xEnd - doorWidth - 6, y1: CORRIDOR_Y, x2: xEnd - 6, y2: CORRIDOR_Y, type: 'door' });
