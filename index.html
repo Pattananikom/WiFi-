@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wi-Fi Smart Planner - อาคารเรียน 318ล./55-ก</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 50%, #fce7f3 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --primary: #4f46e5;
+            --primary-light: #eef2ff;
+            --secondary: #0ea5e9;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1220px;
+            margin: 0 auto;
+        }
+
+        /* Header สดใส */
+        header {
+            background: linear-gradient(120deg, #4f46e5, #7c3aed, #db2777);
+            color: white;
+            padding: 22px 28px;
+            border-radius: var(--radius);
+            margin-bottom: 22px;
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.25);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.55rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        header p {
+            margin: 4px 0 0 0;
+            font-size: 0.92rem;
+            opacity: 0.92;
+            font-weight: 300;
+        }
+
+        .badge-pill {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 330px 1fr;
+            gap: 22px;
+        }
+
+        @media (max-width: 920px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .section-title {
+            font-size: 1.02rem;
+            font-weight: 600;
+            color: #4338ca;
+            margin: 0 0 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ปุ่มเลือกชั้น 1-4 */
+        .floor-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .floor-btn {
+            padding: 10px 4px;
+            border: 2px solid #e2e8f0;
+            background: #f8fafc;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+            color: var(--text-dark);
+        }
+
+        .floor-btn strong {
+            display: block;
+            font-size: 0.92rem;
+        }
+
+        .floor-btn span {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .floor-btn:hover {
+            border-color: #818cf8;
+            transform: translateY(-2px);
+        }
+
+        .floor-btn.active {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            border-color: #4f46e5;
+            color: white;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .floor-btn.active span {
+            color: #e0e7ff;
+        }
+
+        /* ปุ่มวิเศษหาจุดที่ดีที่สุด */
+        .btn-magic {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: white;
+            font-size: 0.98rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+            transition: all 0.2s ease;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-magic:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(234, 88, 12, 0.45);
+        }
+
+        /* เครื่องมือคลิกบนแปลน */
+        .tool-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .tool-btn {
+            padding: 11px 8px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-dark);
+        }
+
+        .tool-btn.active {
+            border-color: #0ea5e9;
+            background: #f0f9ff;
+            color: #0369a1;
+            box-shadow: 0 3px 10px rgba(14, 165, 233, 0.15);
+        }
+
+        label {
+            display: block;
+            font-size: 0.86rem;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #334155;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            background: #f8fafc;
+            margin-bottom: 14px;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: white;
+        }
+
+        /* พื้นที่แปลน Canvas */
+        .canvas-container {
+            background: #0f172a;
+            border-radius: 16px;
+            padding: 8px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+            border: 2px solid #cbd5e1;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            cursor: crosshair;
+        }
+
+        /* แถบคำอธิบายสี */
+        .legend-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            font-size: 0.82rem;
+            font-weight: 500;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .color-dot {
+            width: 13px;
+            height: 13px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        /* การ์ดวิเคราะห์ผลอัตโนมัติ */
+        .diag-box {
+            margin-top: 16px;
+            padding: 18px 20px;
+            border-radius: 16px;
+            background: #ecfdf5;
+            border: 2px solid #6ee7b7;
+            transition: all 0.3s ease;
+        }
+
+        .diag-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .diag-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #047857;
+        }
+
+        .diag-badge {
+            padding: 5px 14px;
+            border-radius: 20px;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: #059669;
+        }
+
+        .diag-desc {
+            font-size: 0.93rem;
+            line-height: 1.65;
+            color: #1e293b;
+            margin-bottom: 12px;
+        }
+
+        .diag-pin {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            color: #0f172a;
+            border: 1px dashed rgba(0, 0, 0, 0.15);
+        }
+
+        /* โหมดผู้วิจัย/กรรมการ (ซ่อนไว้กดเปิดได้) */
+        .judge-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 12px;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            border: 1px solid #cbd5e1;
+            transition: 0.2s;
+        }
+
+        .judge-toggle:hover {
+            background: white;
+            color: #4f46e5;
+        }
+
+        .judge-panel {
+            display: none;
+            margin-top: 12px;
+            padding: 15px;
+            background: #1e293b;
+            color: #f8fafc;
+            border-radius: 12px;
+            font-size: 0.84rem;
+            line-height: 1.7;
+        }
+
+        .judge-panel strong {
+            color: #38bdf8;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>📡 ระบบจำลองคลื่นและแนะนำจุดติดตั้ง Wi-Fi (อาคาร 4)</h1>
+            <p>แบบแปลนมาตรฐาน สพฐ. 318ล./55-ก (สเกลจริง 14.90 × 68.40 เมตร) | โครงงานวิทยาศาสตร์พลังสิบ</p>
+        </div>
+        <div class="badge-pill">✨ Smart Wi-Fi Optimizer</div>
+    </header>
+
+    <div class="main-grid">
+        <!-- แถบควบคุมด้านซ้าย -->
+        <div class="card">
